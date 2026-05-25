@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PromptFlow AI - Script-to-Storyboard Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #030712;
+            color: #f3f4f6;
+        }
+        .code-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom Scrollbar for sleek dark layout */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111827;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4b5563;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+    <!-- Top Premium Navigation bar -->
+    <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-50 px-4 py-3 sm:px-6">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-tr from-purple-600 to-indigo-500 p-2.5 rounded-xl shadow-lg shadow-indigo-500/20">
+                    <i class="fa-solid fa-wand-magic-sparkles text-xl text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
+                        PromptFlow AI
+                    </h1>
+                    <p class="text-xs text-slate-400 font-medium">Script-to-Storyboard Workflow Booster</p>
+                </div>
+            </div>
+
+            <!-- API Configuration Drawer Toggler & Presets -->
+            <div class="flex items-center flex-wrap gap-2 sm:gap-3 w-full sm:w-auto justify-end">
+                <button onclick="toggleSettingsModal()" class="flex items-center gap-2 bg-slate-900 border border-slate-800 hover:border-slate-700 px-3.5 py-2 rounded-lg text-sm text-slate-300 font-medium transition-all hover:bg-slate-800/80">
+                    <i class="fa-solid fa-key text-yellow-500"></i>
+                    <span>API Config</span>
+                </button>
+                <button onclick="loadDefaultPreset()" class="flex items-center gap-2 bg-indigo-950/50 border border-indigo-900 hover:border-indigo-800 px-3.5 py-2 rounded-lg text-sm text-indigo-300 font-medium transition-all hover:bg-indigo-900/40">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>Load Demo Script</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Interactive Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left Column: Input Panel & Parameter Controls -->
+        <section class="lg:col-span-5 flex flex-col gap-5">
+            <!-- Script pasting & parser configurations -->
+            <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 shadow-xl backdrop-blur flex flex-col gap-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="flex h-2.5 w-2.5 rounded-full bg-indigo-500"></span>
+                        <h2 class="text-base font-semibold text-slate-200">1. Paste Script & Notes</h2>
+                    </div>
+                    <span id="char-counter" class="text-xs text-slate-500">0 characters</span>
+                </div>
+                
+                <div class="relative">
+                    <textarea id="script-input" 
+                        oninput="updateCharCounter()"
+                        placeholder="Paste your raw script, thoughts, or copy-pasted video boards here. PromptFlow will extract prompts effortlessly..."
+                        class="w-full h-80 bg-slate-950 border border-slate-800 rounded-xl p-4 text-sm text-slate-300 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all resize-none code-font"
+                    ></textarea>
+                </div>
+
+                <!-- Aspect Ratio & Extra Style Modifiers -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">Aspect Ratio</label>
+                        <select id="aspect-ratio-selector" class="w-full bg-slate-950 border border-slate-800 rounded-lg py-2 px-3 text-sm text-slate-300 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                            <option value="9:16" selected>9:16 (Shorts/TikToks)</option>
+                            <option value="16:9">16:9 (YouTube Landscape)</option>
+                            <option value="1:1">1:1 (Square Feed)</option>
+                            <option value="4:3">4:3 (Traditional Portrait)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">Global Suffix Style</label>
+                        <input id="global-suffix" type="text" placeholder="e.g. cinematic, 4k" 
+                            class="w-full bg-slate-950 border border-slate-800 rounded-lg py-2 px-3 text-sm text-slate-300 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+                    </div>
+                </div>
+
+                <!-- Advanced Options Button -->
+                <div class="border-t border-slate-800/80 pt-4 mt-1">
+                    <button id="extract-btn" onclick="extractPrompts()" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold py-3 px-4 rounded-xl shadow-lg shadow-indigo-600/20 flex items-center justify-center gap-2.5 active:scale-[0.98] transition-all">
+                        <i class="fa-solid fa-wand-magic"></i>
+                        <span>Extract Prompts with AI</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Workflow Help & Quick Guide -->
+            <div class="bg-slate-900/30 border border-slate-800/50 rounded-xl p-4 text-xs text-slate-400 leading-relaxed flex items-start gap-3">
+                <i class="fa-solid fa-circle-info text-indigo-400 text-sm mt-0.5"></i>
+                <div>
+                    <span class="font-semibold text-slate-300 block mb-1">How This Automates Your Workflow:</span>
+                    <ol class="list-decimal list-inside space-y-1">
+                        <li>We send your script to Gemini to filter, parse, and structure every hidden prompt.</li>
+                        <li>It strips off Dialogue lines, timestamps, labels, and formats pure, optimized Midjourney-style prompts.</li>
+                        <li>Generate images directly inside the dashboard one-by-one or in sequence.</li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Column: Interactive Prompt Storyboard -->
+        <section class="lg:col-span-7 flex flex-col gap-5">
+            <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 shadow-xl backdrop-blur flex-1 flex flex-col min-h-[500px]">
+                
+                <!-- Pipeline Header Utilities -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4 mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800 text-xs font-semibold text-slate-300 flex items-center gap-2">
+                            <span class="h-2 w-2 rounded-full bg-green-500" id="pipeline-status">Ready</span>
+                            <span id="prompt-count-badge">0 Prompts Loaded</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Batch Action Buttons -->
+                    <div class="flex items-center gap-2 self-end sm:self-auto">
+                        <button onclick="copyAllPrompts()" class="text-xs bg-slate-950 border border-slate-800 hover:bg-slate-800 text-slate-300 px-3 py-2 rounded-lg font-medium flex items-center gap-1.5 transition-all">
+                            <i class="fa-regular fa-copy"></i>
+                            <span>Copy All</span>
+                        </button>
+                        <button onclick="batchGenerateAll()" id="batch-generate-btn" class="text-xs bg-purple-950/60 border border-purple-800/80 hover:bg-purple-900 text-purple-300 px-3 py-2 rounded-lg font-medium flex items-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>Batch Generate All</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Interactive Prompts List (Storyboard Cards Container) -->
+                <div id="prompts-container" class="flex-1 overflow-y-auto space-y-4 max-h-[750px] pr-1">
+                    <!-- Dynamic cards will render here -->
+                    <div id="empty-state" class="h-full flex flex-col items-center justify-center text-center py-20 px-4">
+                        <div class="bg-slate-950 p-6 rounded-full border border-slate-800 mb-4 animate-pulse">
+                            <i class="fa-regular fa-image text-3xl text-slate-600"></i>
+                        </div>
+                        <h3 class="text-base font-semibold text-slate-300 mb-1">Storyboard Empty</h3>
+                        <p class="text-xs text-slate-500 max-w-sm leading-relaxed">
+                            Paste your script on the left and click "Extract Prompts with AI" to populate your prompt workspace pipeline.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Settings Drawer Modal (Config APIs / Options) -->
+    <div id="settings-modal" class="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl relative animate-in fade-in duration-200">
+            <button onclick="toggleSettingsModal()" class="absolute top-4 right-4 text-slate-500 hover:text-slate-300 transition-colors">
+                <i class="fa-solid fa-times text-lg"></i>
+            </button>
+            
+            <div class="flex items-center gap-3 mb-5">
+                <div class="bg-yellow-500/10 p-2 rounded-lg text-yellow-500">
+                    <i class="fa-solid fa-gears text-lg"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-slate-100">Workflow Settings</h3>
+                    <p class="text-xs text-slate-400">Configure API connectivity and preferences</p>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">Gemini API Key</label>
+                    <div class="relative">
+                        <input id="api-key-input" type="password" placeholder="Enter Gemini API key (optional inside Sandbox)..." 
+                            class="w-full bg-slate-950 border border-slate-800 rounded-lg py-2.5 pl-3 pr-10 text-sm text-slate-300 focus:outline-none focus:ring-1 focus:ring-indigo-500 code-font" />
+                        <button onclick="togglePasswordVisibility('api-key-input')" class="absolute right-3 top-2.5 text-slate-500 hover:text-slate-300">
+                            <i id="toggle-eye" class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                    <span class="text-[10px] text-slate-500 block mt-1 leading-normal">
+                        *Note: If left empty, the application will attempt to use the canvas system-wide API credentials. Provide your own key to run this completely self-contained in outer environments.
+                    </span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">Default Imaging Model</label>
+                    <select id="model-selector" class="w-full bg-slate-950 border border-slate-800 rounded-lg py-2 px-3 text-sm text-slate-300 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                        <option value="gemini-3.1-flash-image-preview" selected>Gemini 3.1 Flash Image (Recommended for multi-ratios)</option>
+                        <option value="imagen-4.0-generate-001">Imagen 4.0 Standard</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mt-6 flex justify-end gap-2">
+                <button onclick="toggleSettingsModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium px-4 py-2 rounded-lg transition-colors">
+                    Save & Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Expansion Preview Modal -->
+    <div id="image-modal" class="fixed inset-0 z-[110] bg-black/90 backdrop-blur-sm hidden items-center justify-center p-4" onclick="closeImageModal()">
+        <div class="relative max-w-4xl max-h-[90vh] flex flex-col items-center justify-center" onclick="event.stopPropagation()">
+            <button onclick="closeImageModal()" class="absolute -top-10 right-0 text-white hover:text-slate-300 transition-colors bg-slate-900/60 p-2 rounded-full border border-slate-800">
+                <i class="fa-solid fa-times text-xl"></i>
+            </button>
+            <img id="modal-image-view" src="" alt="Expanded Preview" class="max-w-full max-h-[80vh] rounded-xl object-contain border border-slate-800 shadow-2xl">
+            <div class="mt-3 flex gap-3">
+                <button id="modal-download-btn" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2">
+                    <i class="fa-solid fa-download"></i> Download Full Resolution
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert / Toast Message system -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-[120] flex flex-col gap-2 max-w-md w-full pointer-events-none"></div>
+
+    <script>
+        // Global App State
+        let extractedPrompts = [];
+        let defaultScriptPreset = `Script line 1: "The gates of hell are on earth — not in the afterlife. Jesus said it."
+
+Prompt 1:
+EXTREMELY DARK 19th century biblical wood engraving, Gustave Doré style, background almost completely black, heavy cross-hatching engraving lines, only Jesus standing on a rocky hill, pointing down at the ground, His face serious, a dark gate rising from the earth behind Him, no gray shading, black ink dominance --ar 9:16
+
+Script line 2: *"Matthew 16:18. 'The gates of hell will not prevail against My church.' Gates are defensive. They keep people in."*
+
+Prompt 2:
+EXTREMELY DARK 19th century biblical wood engraving, Gustave Doré style, background almost completely black, heavy cross-hatching engraving lines, only a massive iron gate with spikes, souls reaching through the bars, their faces desperate, a church in the distance standing firm, no gray shading, black ink dominance --ar 9:16
+
+Script line 3: *"That means hell is a prison on earth — and the church is supposed to break people out."*
+
+Prompt 3:
+EXTREMELY DARK 19th century biblical wood engraving, Gustave Doré style, background almost completely black, heavy cross-hatching engraving lines, only a believer smashing chains with a cross, a prisoner behind them being freed, light breaking through darkness, no gray shading, black ink dominance --ar 9:16
+
+Script line 4: *"Most Christians think hell is only after you die. But Jesus said 'gates of hell' — present tense. Here. Now."*
+
+Prompt 4:
+EXTREMELY DARK 19th century biblical wood engraving, Gustave Doré style, background almost completely black, heavy cross-hatching engraving lines, only an open Bible with Matthew 16:18 glowing, a man's finger pointing at the words "gates of hell," his face intense, no gray shading, black ink dominance --ar 9:16`;
+
+        // Initialize App on Window Load
+        window.onload = function() {
+            // Load preset script so they can instantly see how the workflow runs
+            document.getElementById('script-input').value = defaultScriptPreset;
+            updateCharCounter();
+            
+            // Retrieve optional cached API keys
+            const cachedKey = localStorage.getItem('promptflow_gemini_api_key');
+            if (cachedKey) {
+                document.getElementById('api-key-input').value = cachedKey;
+            }
+        };
+
+        // UI Utility: Toast/Message system
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `p-4 rounded-xl shadow-lg border text-sm flex items-center justify-between gap-3 pointer-events-auto transition-all transform translate-y-2 opacity-0 duration-300`;
+            
+            let bgClass, borderClass, iconClass;
+            switch(type) {
+                case 'success':
+                    bgClass = 'bg-green-950/90 text-green-300';
+                    borderClass = 'border-green-800/80';
+                    iconClass = 'fa-circle-check text-green-400';
+                    break;
+                case 'error':
+                    bgClass = 'bg-red-950/90 text-red-300';
+                    borderClass = 'border-red-800/80';
+                    iconClass = 'fa-circle-exclamation text-red-400';
+                    break;
+                default:
+                    bgClass = 'bg-slate-900/95 text-slate-300';
+                    borderClass = 'border-slate-800';
+                    iconClass = 'fa-circle-info text-indigo-400';
+            }
+
+            toast.className += ` ${bgClass} ${borderClass}`;
+            toast.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid ${iconClass} text-base"></i>
+                    <span>${message}</span>
+                </div>
+                <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-100"><i class="fa-solid fa-times"></i></button>
+            `;
+            
+            container.appendChild(toast);
+            
+            // Reflow trigger
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 4500);
+        }
+
+        function loadDefaultPreset() {
+            document.getElementById('scri
